@@ -12,12 +12,51 @@ export function formatDateYYMMDD(pubDate?: string) {
 export function formatDuration(duration?: string) {
   if (!duration) return null;
 
-  // ':' 없는 값은 무시
-  if (!duration.includes(":")) {
+  const normalized = duration.trim();
+  if (/^\d+$/.test(normalized)) {
+    const totalSeconds = Number.parseInt(normalized, 10);
+    if (!Number.isFinite(totalSeconds) || totalSeconds < 0) {
+      return null;
+    }
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+
+  const match = normalized.match(/^(\d{1,2}:){1,2}\d{1,2}$/);
+  if (!match) {
     return null;
   }
 
-  return duration;
+  const parts = normalized.split(":");
+
+  // HH:MM:SS 형식에서 HH가 00이면 MM:SS로 축약
+  if (parts.length === 3 && parts[0] === "00") {
+    const [, rawMm = "0", rawSs = "0"] = parts;
+    const mm = rawMm.padStart(2, "0");
+    const ss = rawSs.padStart(2, "0");
+    return `${mm}:${ss}`;
+  }
+
+  if (parts.length === 2) {
+    const [rawMm = "0", rawSs = "0"] = parts;
+    const mm = rawMm.padStart(2, "0");
+    const ss = rawSs.padStart(2, "0");
+    return `${mm}:${ss}`;
+  }
+
+  const [rawHh = "0", rawMm = "0", rawSs = "0"] = parts;
+  const hh = rawHh.padStart(2, "0");
+  const mm = rawMm.padStart(2, "0");
+  const ss = rawSs.padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
 }
 
 // 재시도 로직이 있는 함수
