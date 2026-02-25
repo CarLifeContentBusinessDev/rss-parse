@@ -7,7 +7,8 @@
 - **RSS 피드 파싱**: 팟캐스트/라디오 RSS URL에서 프로그램 및 에피소드 정보 추출
 - **Excel 기반 배치 처리**: Excel 파일의 팟캐스트 목록을 일괄 동기화
 - **Supabase DB 연동**: 프로그램, 에피소드, 카테고리, 테마 데이터 저장
-- **선택적 파일 다운로드**: 에피소드 음성파일(mp3) 및 이미지(jpg) 다운로드
+- **선택적 파일 다운로드**: 에피소드 음성파일(mp3) 및 이미지(webp) 압축 저장
+- **R2 업로드 연동**: Cloudflare R2 업로드 후 Supabase URL 업데이트
 - **중복 제거**: 기존 데이터 중복 저장 방지
 - **지능형 처리**: 에피소드 충분 시 다운로드만 진행, 부족 시 RSS 파싱 후 저장
 
@@ -137,11 +138,18 @@ npm install
 
 ### 환경 변수 설정
 
-`.env` 파일 생성 (Supabase 연결 정보):
+`.env` 파일 생성:
 
 ```
 SUPABASE_URL=your_supabase_url
-SUPABASE_KEY=your_supabase_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
+# Cloudflare R2 (모두 설정해야 업로드 활성화)
+CLOUDFLARE_R2_ACCOUNT_ID=your_account_id
+CLOUDFLARE_R2_ACCESS_KEY_ID=your_access_key_id
+CLOUDFLARE_R2_SECRET_ACCESS_KEY=your_secret_access_key
+CLOUDFLARE_R2_BUCKET=your_bucket_name
+CLOUDFLARE_R2_PUBLIC_BASE_URL=https://cdn.example.com
 ```
 
 ### Excel 기반 동기화
