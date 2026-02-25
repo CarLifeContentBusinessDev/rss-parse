@@ -1,6 +1,8 @@
 node_modules
 dist
 .env
+.idea
 
 *.xlsx
 downloads/
+downloads_compress/
