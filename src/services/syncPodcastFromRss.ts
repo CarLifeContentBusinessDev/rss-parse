@@ -12,6 +12,7 @@ import {
   DOWNLOAD_LIMIT,
   EPISODES_TABLE,
   PROGRAMS_TABLE,
+  COUNTRY_CODE,
 } from "../constants.js";
 import {
   sanitizeFileName,
@@ -55,6 +56,7 @@ export async function syncPodcastFromRss(rssUrl: string) {
         console.log(`📥 에피소드 충족, 다운로드만 진행: ${programTitle}`);
         await downloadEpisodesFromDb(
           existingProgram.id,
+          COUNTRY_CODE,
           programTitle,
           existingProgram.img_url ?? null,
           DOWNLOAD_LIMIT,
@@ -137,6 +139,7 @@ export async function syncPodcastFromRss(rssUrl: string) {
   /* ---------------- DB 저장 (순차) ---------------- */
 
   const savedEpisodes: Array<{
+    id?: number | null;
     title: string;
     audio_file: string | null;
     img_url: string | null;
@@ -146,22 +149,26 @@ export async function syncPodcastFromRss(rssUrl: string) {
     const episodeTitle = item.title ?? "untitled";
     const episodeImage = item.itunes?.image ?? programImage ?? null;
 
-    const { error: episodeError } = await supabase.from(EPISODES_TABLE).upsert(
-      {
-        program_id: finalProgram.id,
-        title: episodeTitle,
-        img_url: episodeImage,
-        audio_file: item.enclosure?.url ?? null,
-        date: formatDateYYMMDD(item.pubDate),
-        duration: formatDuration(item.itunes?.duration),
-        type: TYPE,
-        language: LANGUAGELIST,
-      },
-      {
-        onConflict: "program_id,title",
-        ignoreDuplicates: SKIP_DUPLICATES,
-      },
-    );
+    const { data: upsertedEpisode, error: episodeError } = await supabase
+      .from(EPISODES_TABLE)
+      .upsert(
+        {
+          program_id: finalProgram.id,
+          title: episodeTitle,
+          img_url: episodeImage,
+          audio_file: item.enclosure?.url ?? null,
+          date: formatDateYYMMDD(item.pubDate),
+          duration: formatDuration(item.itunes?.duration),
+          type: TYPE,
+          language: LANGUAGELIST,
+        },
+        {
+          onConflict: "program_id,title",
+          ignoreDuplicates: SKIP_DUPLICATES,
+        },
+      )
+      .select("id")
+      .maybeSingle();
 
     if (episodeError) {
       console.error(
@@ -170,7 +177,19 @@ export async function syncPodcastFromRss(rssUrl: string) {
         episodeError.message,
       );
     } else {
+      let episodeId = upsertedEpisode?.id ?? null;
+      if (episodeId === null) {
+        const { data: existingEpisode } = await supabase
+          .from(EPISODES_TABLE)
+          .select("id")
+          .eq("program_id", finalProgram.id)
+          .eq("title", episodeTitle)
+          .maybeSingle();
+        episodeId = existingEpisode?.id ?? null;
+      }
+
       savedEpisodes.push({
+        id: episodeId,
         title: episodeTitle,
         audio_file: item.enclosure?.url ?? null,
         img_url: episodeImage,
@@ -187,7 +206,7 @@ export async function syncPodcastFromRss(rssUrl: string) {
 
   const baseDir = path.join(
     process.cwd(),
-    "downloads",
+    "downloads_compress",
     sanitizeFileName(programTitle),
   );
 
@@ -197,6 +216,8 @@ export async function syncPodcastFromRss(rssUrl: string) {
 
   await downloadEpisodeFiles(
     baseDir,
+    finalProgram.id,
+    COUNTRY_CODE,
     downloadItems,
     programImage,
     programTitle,
