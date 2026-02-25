@@ -1,23 +1,24 @@
-export const SHEET_NAME = "JP_일본";
+export const SHEET_NAME = "IT_이탈리아";
 
 //카테고리에 넣을 국가 코드
-export const COUNTRY_CODE = "JP"; //US, KR, DE, JP, IT, ES, GB
+export const COUNTRY_CODE = "IT"; //US, KR, DE, JP, IT, ES, GB
 
-export const LANGUAGELIST = ["jp"];
+export const LANGUAGELIST = ["it"];
 export const TYPE = null; //podcast 또는 radio
 export const MODE = "excel"; //excel 또는 rss
 
 //에피소드 개수
-export const EPISODE_LIMIT = 0; // 0으로 하면 에피소드 추가 안하고 프로그램 upsert, 카테고리만 매핑
+export const EPISODE_LIMIT = 4; // 0으로 하면 에피소드 추가 안하고 프로그램 upsert, 카테고리만 매핑
 //파일 다운로드 여부 및 개수
 export const DOWNLOAD_FILES = true; // false면 파일 다운로드 건너뜀
 export const DOWNLOAD_LIMIT = 10; // 다운로드할 최대 에피소드 개수 (0이면 RSS의 모든 아이템)
+export const IMAGE_TARGET_MAX_KB = 50;
 //Excel 헤더 스킵 행 수
 export const EXCEL_HEADER_SKIP = 2;
 
 //순위 범위
-export const MIN_RANK = 1;
-export const MAX_RANK = 100;
+export const MIN_RANK = 60;
+export const MAX_RANK = 60;
 
 //카테고리 매핑 여부
 export const SYNC_CATEGORY = true; // false면 카테고리 매핑 건너뜀
